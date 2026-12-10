@@ -26,6 +26,9 @@ public class DatabaseService
         await TryAddColumnAsync("LastSuccessfulWeekStart", "BIGINT DEFAULT 0");
         await TryAddColumnAsync("ReminderEnabled", "INTEGER DEFAULT 0");
         await TryAddColumnAsync("ReminderTimeTicks", $"BIGINT DEFAULT {TimeSpan.FromHours(9).Ticks}");
+        await TryAddColumnAsync("Difficulty", "TEXT DEFAULT 'Medium'");
+        await TryAddColumnAsync("XpValue", "INTEGER DEFAULT 20");
+        await TryAddColumnAsync("AccentColor", "TEXT DEFAULT '#F59E0B'");
     }
 
     async Task TryAddColumnAsync(string column, string typeSql)

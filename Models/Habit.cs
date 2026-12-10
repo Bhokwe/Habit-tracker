@@ -48,6 +48,18 @@ public partial class Habit : ObservableObject
     [ObservableProperty]
     long reminderTimeTicks = TimeSpan.FromHours(9).Ticks;
 
+    /// <summary>Light, Medium, or Heavy. Existing rows default to Medium.</summary>
+    [ObservableProperty]
+    string difficulty = "Medium";
+
+    /// <summary>Points awarded each time this habit is completed. 10, 20, or 35.</summary>
+    [ObservableProperty]
+    int xpValue = 20;
+
+    /// <summary>Hex color for the card stripe. Matches difficulty.</summary>
+    [ObservableProperty]
+    string accentColor = "#F59E0B";
+
     [Ignore]
     public string CategoryName { get; set; } = "";
 
@@ -110,6 +122,34 @@ public partial class Habit : ObservableObject
             ? $"Reminder {DateTime.Today.Add(ReminderTime):t}"
             : "No reminder";
 
+    [Ignore]
+    public string StreakFireLabel => $"🔥 {StreakCount}";
+
+    [Ignore]
+    public int AwardXp => XpValue > 0 ? XpValue : 20;
+
+    public void ApplyDifficulty(string? difficulty)
+    {
+        Difficulty = difficulty switch
+        {
+            "Light" or "Easy" => "Light",
+            "Heavy" or "Hard" => "Heavy",
+            _ => "Medium"
+        };
+        XpValue = Difficulty switch
+        {
+            "Light" => 10,
+            "Heavy" => 35,
+            _ => 20
+        };
+        AccentColor = Difficulty switch
+        {
+            "Light" => "#3B82F6",
+            "Heavy" => "#EC4899",
+            _ => "#F59E0B"
+        };
+    }
+
     public Habit()
     {
         LastCompletedDate = DateTime.MinValue;
@@ -145,5 +185,9 @@ public partial class Habit : ObservableObject
         OnPropertyChanged(nameof(IsWeekSecured));
         OnPropertyChanged(nameof(ReminderTime));
         OnPropertyChanged(nameof(ReminderLabel));
+        OnPropertyChanged(nameof(StreakFireLabel));
+        OnPropertyChanged(nameof(AccentColor));
+        OnPropertyChanged(nameof(Difficulty));
+        OnPropertyChanged(nameof(XpValue));
     }
 }

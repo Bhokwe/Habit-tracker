@@ -7,11 +7,7 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
-        var viewModel = new MainViewModel
-        {
-            ScrollToForm = () => CreateScroll.ScrollToAsync(CreateForm, ScrollToPosition.Start, true)
-        };
-        BindingContext = viewModel;
+        BindingContext = new MainViewModel();
     }
 
     protected override async void OnAppearing()

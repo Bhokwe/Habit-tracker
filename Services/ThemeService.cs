@@ -27,6 +27,16 @@ public static class ThemeService
     [
         new()
         {
+            Id = "cyber",
+            Name = "Cyber Dark",
+            Accent = Color.FromArgb("#7C3AED"),
+            AccentSoft = Color.FromArgb("#2A2144"),
+            AccentDark = Color.FromArgb("#9333EA"),
+            Streak = Color.FromArgb("#F59E0B"),
+            Success = Color.FromArgb("#A78BFA")
+        },
+        new()
+        {
             Id = "coral",
             Name = "Coral Glow",
             Accent = Color.FromArgb("#FF7A59"),
@@ -77,7 +87,7 @@ public static class ThemeService
         var modeName = Preferences.Default.Get(ModeKey, nameof(ThemeMode.System));
         CurrentMode = Enum.TryParse(modeName, out ThemeMode mode) ? mode : ThemeMode.System;
 
-        var paletteId = Preferences.Default.Get(PaletteKey, "coral");
+        var paletteId = Preferences.Default.Get(PaletteKey, "cyber");
         CurrentPalette = Palettes.FirstOrDefault(p => p.Id == paletteId) ?? Palettes[0];
 
         Apply();

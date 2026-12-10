@@ -49,8 +49,27 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] string todayGreeting = "Hey there";
     [ObservableProperty] string todayDateLabel = "";
     [ObservableProperty] string progressPercentLabel = "0%";
+    [ObservableProperty] int totalXp;
+    [ObservableProperty] int currentLevel = 1;
+    [ObservableProperty] double xpProgress;
+    [ObservableProperty] string xpLabel = "0 / 100 XP";
+    [ObservableProperty] string levelTitle = "Level 1 · Novice";
+    [ObservableProperty] double dailyCompletionRatio;
+    [ObservableProperty] string dailyCompletionPercent = "0%";
+    [ObservableProperty] string bestStreakLabel = "🔥 0";
+    [ObservableProperty] DateTime selectedDate = DateTime.Today;
+    [ObservableProperty] bool showCreateQuest;
+    [ObservableProperty] bool showSearch;
+    [ObservableProperty] string searchText = "";
+    [ObservableProperty] string selectedDifficulty = "Medium";
+    [ObservableProperty] bool isLightDifficulty;
+    [ObservableProperty] bool isMediumDifficulty = true;
+    [ObservableProperty] bool isHeavyDifficulty;
+
+    public ObservableCollection<WeekDayItem> WeekDays { get; } = [];
 
     List<Habit> _allHabits = [];
+    List<HabitLog> _logs = [];
 
     public async Task LoadAsync()
     {
@@ -69,6 +88,7 @@ public partial class MainViewModel : ObservableObject
         var weekStart = StartOfWeek(today);
         var previousWeekStart = weekStart.AddDays(-7);
         var logsFromPrevWeek = await _db.GetLogsSinceAsync(previousWeekStart);
+        _logs = await _db.GetLogsSinceAsync(new DateTime(2000, 1, 1));
 
         var encouragementBits = new List<string>();
 
@@ -81,6 +101,7 @@ public partial class MainViewModel : ObservableObject
                 await _db.UpdateAsync(habit);
             }
 
+            habit.ApplyDifficulty(string.IsNullOrWhiteSpace(habit.Difficulty) ? "Medium" : habit.Difficulty);
             ApplyCategory(habit, categories);
             ApplyWeekTally(habit, logsFromPrevWeek, weekStart, today);
 
@@ -97,6 +118,8 @@ public partial class MainViewModel : ObservableObject
         }
 
         ApplyFilter();
+        RecalculateXp();
+        RebuildWeek();
         UpdateProgress();
         await _reminders.RescheduleAllAsync(_allHabits);
 
@@ -224,7 +247,7 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    async Task EditHabit(Habit? habit)
+    void EditHabit(Habit? habit)
     {
         if (habit == null) return;
 
@@ -238,10 +261,10 @@ public partial class MainViewModel : ObservableObject
         NewReminderEnabled = habit.ReminderEnabled;
         NewReminderTime = habit.ReminderTime;
         SelectedCategory = Categories.FirstOrDefault(c => c.Id == habit.CategoryId);
-        ShowAdvancedAdd = habit.HasDescription || habit.HasCategory;
-
-        if (ScrollToForm != null)
-            await ScrollToForm();
+        ShowAdvancedAdd = habit.HasDescription || habit.HasCategory || habit.ReminderEnabled;
+        SetDifficulty(habit.Difficulty);
+        FormHeading = "Edit Quest";
+        ShowCreateQuest = true;
     }
 
     [RelayCommand]
@@ -281,13 +304,16 @@ public partial class MainViewModel : ObservableObject
             habit.TargetPerWeek = target;
             habit.ReminderEnabled = NewReminderEnabled;
             habit.ReminderTimeTicks = NewReminderTime.Ticks;
+            habit.ApplyDifficulty(SelectedDifficulty);
 
             ApplyCategory(habit, Categories.ToList());
             await _reminders.ScheduleAsync(habit);
             await _db.UpdateAsync(habit);
             habit.NotifyDisplay();
+            RecalculateXp();
             ResetForm();
             ApplyFilter();
+            UpdateProgress();
             return;
         }
 
@@ -300,6 +326,7 @@ public partial class MainViewModel : ObservableObject
             ReminderEnabled = NewReminderEnabled,
             ReminderTimeTicks = NewReminderTime.Ticks
         };
+        created.ApplyDifficulty(SelectedDifficulty);
 
         await _db.SaveHabitsAsync(created);
         ApplyCategory(created, Categories.ToList());
@@ -325,7 +352,62 @@ public partial class MainViewModel : ObservableObject
         NewReminderTime = TimeSpan.FromHours(9);
         ShowAdvancedAdd = false;
         SelectedCategory = null;
+        ShowCreateQuest = false;
+        SetDifficulty("Medium");
     }
+
+    [RelayCommand]
+    void OpenCreateQuest()
+    {
+        ResetForm();
+        FormHeading = "Create Quest";
+        SubmitLabel = "Save quest";
+        ShowCreateQuest = true;
+    }
+
+    [RelayCommand]
+    void SetDifficulty(string? difficulty)
+    {
+        SelectedDifficulty = difficulty switch
+        {
+            "Light" or "Easy" => "Light",
+            "Heavy" or "Hard" => "Heavy",
+            _ => "Medium"
+        };
+        IsLightDifficulty = SelectedDifficulty == "Light";
+        IsMediumDifficulty = SelectedDifficulty == "Medium";
+        IsHeavyDifficulty = SelectedDifficulty == "Heavy";
+    }
+
+    [RelayCommand]
+    void SelectDay(WeekDayItem? day)
+    {
+        if (day == null)
+            return;
+
+        SelectedDate = day.Date;
+        foreach (var item in WeekDays)
+            item.IsSelected = item.Date.Date == day.Date.Date;
+    }
+
+    [RelayCommand]
+    void ToggleSearch() => ShowSearch = !ShowSearch;
+
+    [RelayCommand]
+    async Task ShowReminders()
+    {
+        var armed = _allHabits.Where(h => h.ReminderEnabled).Select(h => h.ReminderLabel + " · " + h.Title).ToList();
+        var message = armed.Count == 0
+            ? "No reminders yet. Edit a quest and turn a reminder on."
+            : string.Join("\n", armed);
+        await Shell.Current.DisplayAlert("Reminders", message, "OK");
+    }
+
+    [RelayCommand]
+    async Task GoStats() => await Shell.Current.GoToAsync("//StatsPage");
+
+    [RelayCommand]
+    async Task GoProfile() => await Shell.Current.GoToAsync("//ProfilePage");
 
     [RelayCommand]
     async Task TapHabit(Habit? habit)
@@ -389,7 +471,20 @@ public partial class MainViewModel : ObservableObject
         }
 
         await _db.UpdateAsync(habit);
+        if (habit.IsCompleted)
+        {
+            if (!_logs.Any(l => l.HabitId == habit.Id && l.CompletedDate.Date == today))
+                _logs.Add(new HabitLog { HabitId = habit.Id, CompletedDate = today });
+        }
+        else
+        {
+            _logs.RemoveAll(l => l.HabitId == habit.Id && l.CompletedDate.Date == today);
+        }
+
+        RecalculateXp();
+
         habit.NotifyDisplay();
+        RebuildWeek();
         UpdateProgress();
     }
 
@@ -447,7 +542,7 @@ public partial class MainViewModel : ObservableObject
         // Windows popup dialogs crash the unpackaged app. Use the on-page time picker instead.
         if (DeviceInfo.Platform == DevicePlatform.WinUI)
         {
-            await EditHabit(habit);
+            EditHabit(habit);
             NewReminderEnabled = true;
             return;
         }
@@ -521,6 +616,9 @@ public partial class MainViewModel : ObservableObject
         if (SelectedFilter != "All")
             query = query.Where(h => h.CategoryName.Equals(SelectedFilter, StringComparison.OrdinalIgnoreCase));
 
+        if (!string.IsNullOrWhiteSpace(SearchText))
+            query = query.Where(h => h.Title.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase));
+
         foreach (var habit in query.OrderBy(h => h.Title))
             Habits.Add(habit);
 
@@ -577,6 +675,9 @@ public partial class MainViewModel : ObservableObject
             ? (double)CompletedTodayCount / TotalHabitsCount
             : 0;
         ProgressPercentLabel = $"{(int)Math.Round(TodayProgress * 100)}%";
+        DailyCompletionRatio = TodayProgress;
+        DailyCompletionPercent = ProgressPercentLabel;
+        RefreshJourney();
 
         var weekTotal = _allHabits.Sum(h => h.CompletionsThisWeek);
         var secured = _allHabits.Count(h => h.IsWeekSecured);
@@ -591,6 +692,57 @@ public partial class MainViewModel : ObservableObject
             _ when CompletedTodayCount == 0 => "One tap to begin today",
             _ => $"{CompletedTodayCount} of {TotalHabitsCount} done"
         };
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    void RecalculateXp()
+    {
+        TotalXp = _allHabits.Sum(h => _logs.Count(l => l.HabitId == h.Id) * h.AwardXp);
+    }
+
+    void RefreshJourney()
+    {
+        CurrentLevel = TotalXp / 100 + 1;
+        var levelEnd = CurrentLevel * 100;
+        var intoLevel = TotalXp - (CurrentLevel - 1) * 100;
+        XpProgress = intoLevel / 100d;
+        XpLabel = $"{TotalXp} / {levelEnd} XP";
+        LevelTitle = CurrentLevel switch
+        {
+            1 => "Level 1 · Novice",
+            2 => "Level 2 · Apprentice",
+            3 => "Level 3 · Habit Builder",
+            _ => $"Level {CurrentLevel} · Streak Keeper"
+        };
+
+        var best = _allHabits.Count == 0 ? 0 : _allHabits.Max(h => h.StreakCount);
+        BestStreakLabel = $"🔥 {best}";
+    }
+
+    void RebuildWeek()
+    {
+        var today = DateTime.Today;
+        var sunday = today.AddDays(-(int)today.DayOfWeek);
+        var selected = SelectedDate.Date;
+        if (selected < sunday || selected > sunday.AddDays(6))
+            selected = today;
+
+        SelectedDate = selected;
+        WeekDays.Clear();
+        var loggedDays = _logs.Select(l => l.CompletedDate.Date).ToHashSet();
+        for (var i = 0; i < 7; i++)
+        {
+            var date = sunday.AddDays(i);
+            WeekDays.Add(new WeekDayItem
+            {
+                Date = date,
+                Label = date.ToString("ddd"),
+                DayNumber = date.Day,
+                IsSelected = date == selected,
+                HasCompletion = loggedDays.Contains(date)
+            });
+        }
     }
 
     static DateTime StartOfWeek(DateTime date)

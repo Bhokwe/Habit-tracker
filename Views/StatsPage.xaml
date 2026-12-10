@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Habit_tracker.Controls"
+             xmlns:models="clr-namespace:Habit_tracker.Models"
+             xmlns:viewmodels="clr-namespace:Habit_tracker.ViewModels"
+             x:Class="Habit_tracker.Views.StatsPage"
+             x:DataType="viewmodels:StatsViewModel"
+             Title="Statistics"
+             BackgroundColor="#0F1016"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Statistics"
+                           FontSize="28"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Button Grid.Column="1"
+                            Text="Rewards"
+                            Command="{Binding GoRewardsCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13"
+                            Padding="0" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="12"
+                      RowDefinitions="Auto,Auto"
+                      RowSpacing="12">
+                    <Border Grid.RowSpan="2"
+                            BackgroundColor="#1A1C26"
+                            Stroke="#2A2D3D"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="16">
+                        <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                            <Label Text="Monthly Consistency"
+                                   FontSize="13"
+                                   TextColor="#9CA3AF"
+                                   HorizontalTextAlignment="Center" />
+                            <Grid WidthRequest="110" HeightRequest="110">
+                                <controls:ProgressRingView Progress="{Binding MonthlyConsistencyPercent}"
+                                                           WidthRequest="110"
+                                                           HeightRequest="110" />
+                                <Label Text="{Binding MonthlyConsistencyText}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       TextColor="White"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            BackgroundColor="#1A1C26"
+                            Stroke="#2A2D3D"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Daily Streak"
+                                   FontSize="12"
+                                   TextColor="#9CA3AF" />
+                            <Label Text="{Binding CurrentOverallStreak, StringFormat='🔥 {0} Days'}"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1"
+                            Grid.Column="1"
+                            BackgroundColor="#1A1C26"
+                            Stroke="#2A2D3D"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="16">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Best Streak"
+                                   FontSize="12"
+                                   TextColor="#9CA3AF" />
+                            <Label Text="{Binding BestOverallStreak, StringFormat='🔥 {0} Days'}"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border BackgroundColor="#1A1C26"
+                        Stroke="#2A2D3D"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Habit History"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label Text="Last 16 weeks · darker is quiet, brighter is a full day"
+                               FontSize="12"
+                               TextColor="#9CA3AF" />
+                        <GraphicsView x:Name="HistoryHeatmap"
+                                      Drawable="{Binding HeatmapDrawable}"
+                                      HeightRequest="140"
+                                      BackgroundColor="Transparent" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="Performance"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <CollectionView ItemsSource="{Binding HabitPerformanceList}"
+                                HeightRequest="{Binding PerformanceListHeight}"
+                                SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Complete a quest and it will show up here."
+                               TextColor="#9CA3AF" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:HabitPerformanceItem">
+                            <Border BackgroundColor="#1A1C26"
+                                    Stroke="#2A2D3D"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="0,12,14,12"
+                                    Margin="0,0,0,12">
+                                <Grid ColumnDefinitions="4,*" ColumnSpacing="12">
+                                    <BoxView Grid.Column="0"
+                                             WidthRequest="4"
+                                             Color="{Binding AccentColor}"
+                                             HorizontalOptions="Start" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                        <Label Text="{Binding Title}"
+                                               FontSize="16"
+                                               FontAttributes="Bold"
+                                               TextColor="White" />
+                                        <Label Text="{Binding Summary}"
+                                               FontSize="12"
+                                               TextColor="#9CA3AF" />
+                                        <ProgressBar Progress="{Binding Ratio}"
+                                                     ProgressColor="{Binding AccentColor}"
+                                                     BackgroundColor="#242736"
+                                                     HeightRequest="6" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="1" HeightRequest="64" Margin="16,0,16,12">
+            <Border BackgroundColor="#1A1C26"
+                    Stroke="#2A2D3D"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 28"
+                    Padding="8,0">
+                <Grid ColumnDefinitions="*,*,*">
+                    <Button Grid.Column="0"
+                            Text="Home"
+                            Command="{Binding GoHomeCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13" />
+                    <Button Grid.Column="1"
+                            Text="Stats"
+                            BackgroundColor="Transparent"
+                            TextColor="#9333EA"
+                            FontSize="13" />
+                    <Button Grid.Column="2"
+                            Text="Profile"
+                            Command="{Binding GoProfileCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

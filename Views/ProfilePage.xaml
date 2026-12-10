@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Habit_tracker.Models"
+             xmlns:viewmodels="clr-namespace:Habit_tracker.ViewModels"
+             x:Class="Habit_tracker.Views.ProfilePage"
+             x:DataType="viewmodels:ProfileViewModel"
+             Title="Hero Profile"
+             BackgroundColor="#0F1016"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="20">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Button Grid.Column="0"
+                            Text="Look"
+                            Command="{Binding GoLookCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13"
+                            Padding="0" />
+                    <Label Grid.Column="1"
+                           Text="Hero Profile"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalTextAlignment="Center"
+                           VerticalOptions="Center" />
+                    <Button Grid.Column="2"
+                            Text="✎"
+                            Command="{Binding EditProfileNameCommand}"
+                            BackgroundColor="#1A1C26"
+                            TextColor="White"
+                            CornerRadius="16"
+                            WidthRequest="36"
+                            HeightRequest="36"
+                            Padding="0" />
+                </Grid>
+
+                <Border BackgroundColor="#1A1C26"
+                        Stroke="#2A2D3D"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="18">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                        <Border Grid.Column="0"
+                                WidthRequest="72"
+                                HeightRequest="72"
+                                StrokeShape="Ellipse"
+                                Stroke="#7C3AED"
+                                StrokeThickness="3"
+                                BackgroundColor="#2A2144"
+                                VerticalOptions="Center">
+                            <Label Text="{Binding Initials}"
+                                   FontSize="22"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                            <Label Text="{Binding UserName}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                            <Entry Text="{Binding UserName}"
+                                   IsVisible="{Binding IsEditingName}"
+                                   TextColor="White"
+                                   BackgroundColor="#12131B"
+                                   ReturnCommand="{Binding SaveProfileNameCommand}" />
+                            <Button Text="Save name"
+                                    Command="{Binding SaveProfileNameCommand}"
+                                    IsVisible="{Binding IsEditingName}"
+                                    BackgroundColor="#7C3AED"
+                                    TextColor="White"
+                                    CornerRadius="12"
+                                    HorizontalOptions="Start"
+                                    Padding="14,8" />
+                            <Label Text="{Binding CurrentLevel, StringFormat='LEVEL {0}'}"
+                                   FontSize="18"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                            <ProgressBar Progress="{Binding XpProgress}"
+                                         ProgressColor="#38BDF8"
+                                         BackgroundColor="#242736"
+                                         HeightRequest="8" />
+                            <Label FontSize="12" TextColor="#9CA3AF">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding CurrentXp}" />
+                                        <Span Text=" / " />
+                                        <Span Text="{Binding NextLevelXp}" />
+                                        <Span Text=" XP" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Text="{Binding OverallStreakDays, StringFormat='🔥 Streak Fire count: {0} Days'}"
+                                   FontSize="12"
+                                   TextColor="#F59E0B" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Label Text="Unlocked Achievements"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <CollectionView ItemsSource="{Binding Achievements}"
+                                SelectionMode="None"
+                                HeightRequest="135">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Achievement">
+                            <Border WidthRequest="110"
+                                    HeightRequest="128"
+                                    BackgroundColor="#1A1C26"
+                                    Stroke="#2A2D3D"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="10"
+                                    Opacity="{Binding Opacity}">
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <Border WidthRequest="42"
+                                            HeightRequest="42"
+                                            StrokeShape="Ellipse"
+                                            Stroke="{Binding BadgeColor}"
+                                            StrokeThickness="2"
+                                            BackgroundColor="#12131B">
+                                        <Label Text="{Binding Icon}"
+                                               FontSize="18"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <Label Text="{Binding Title}"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="White"
+                                           HorizontalTextAlignment="Center"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{Binding XpBonusText}"
+                                           FontSize="10"
+                                           TextColor="#9CA3AF"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Accountability"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+                    <Label Text="Local Demo • Online Coming Soon"
+                           FontSize="12"
+                           TextColor="#9CA3AF" />
+                </VerticalStackLayout>
+
+                <Border BackgroundColor="#1A1C26"
+                        Stroke="#2A2D3D"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="8">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding SquadMembers}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:SquadMember">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="8">
+                                    <Border WidthRequest="42"
+                                            HeightRequest="42"
+                                            StrokeShape="Ellipse"
+                                            Stroke="#7C3AED"
+                                            StrokeThickness="1"
+                                            BackgroundColor="#2A2144">
+                                        <Label Text="{Binding AvatarInitials}"
+                                               TextColor="White"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}"
+                                               TextColor="White"
+                                               FontAttributes="Bold" />
+                                        <Label Text="{Binding LevelLine}"
+                                               FontSize="12"
+                                               TextColor="#9CA3AF" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="2"
+                                            Text="{Binding ActionLabel}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:ProfileViewModel}}, Path=InteractWithFriendCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{Binding ActionColor}"
+                                            TextColor="White"
+                                            CornerRadius="14"
+                                            Padding="14,8"
+                                            FontSize="12"
+                                            VerticalOptions="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="1" HeightRequest="64" Margin="16,0,16,12">
+            <Border BackgroundColor="#1A1C26"
+                    Stroke="#2A2D3D"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 28"
+                    Padding="8,0">
+                <Grid ColumnDefinitions="*,*,*">
+                    <Button Grid.Column="0"
+                            Text="Home"
+                            Command="{Binding GoHomeCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13" />
+                    <Button Grid.Column="1"
+                            Text="Stats"
+                            Command="{Binding GoStatsCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="#9CA3AF"
+                            FontSize="13" />
+                    <Button Grid.Column="2"
+                            Text="Profile"
+                            BackgroundColor="Transparent"
+                            TextColor="#9333EA"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

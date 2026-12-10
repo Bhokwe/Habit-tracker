@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Habit_tracker"
+    xmlns:views="clr-namespace:Habit_tracker.Views"
     Title="Habit Tracker"
     Shell.NavBarIsVisible="False"
     Shell.BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}"
@@ -23,8 +24,16 @@
             ContentTemplate="{DataTemplate local:RewardsPage}"
             Route="RewardsPage" />
         <ShellContent
+            Title="Stats"
+            ContentTemplate="{DataTemplate views:StatsPage}"
+            Route="StatsPage" />
+        <ShellContent
             Title="Look"
             ContentTemplate="{DataTemplate local:SettingsPage}"
             Route="SettingsPage" />
+        <ShellContent
+            Title="Profile"
+            ContentTemplate="{DataTemplate views:ProfilePage}"
+            Route="ProfilePage" />
     </TabBar>
 </Shell>

@@ -5,8 +5,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Brand (overridden at runtime by ThemeService palettes) -->
-    <Color x:Key="Primary">#FF7A59</Color>
-    <Color x:Key="PrimaryDark">#FF9B82</Color>
+    <Color x:Key="Primary">#7C3AED</Color>
+    <Color x:Key="PrimaryDark">#9333EA</Color>
     <Color x:Key="PrimaryDarkText">#1C1C1E</Color>
     <Color x:Key="Secondary">#FFE4DC</Color>
     <Color x:Key="SecondaryDarkText">#FF7A59</Color>
@@ -21,7 +21,7 @@
     <Color x:Key="Gray200">#E5E5EA</Color>
     <Color x:Key="Gray300">#D1D1D6</Color>
     <Color x:Key="Gray400">#AEAEB2</Color>
-    <Color x:Key="Gray500">#8E8E93</Color>
+    <Color x:Key="Gray500">#9CA3AF</Color>
     <Color x:Key="Gray600">#636366</Color>
     <Color x:Key="Gray900">#1C1C1E</Color>
     <Color x:Key="Gray950">#0A0A0A</Color>
@@ -34,13 +34,25 @@
 
     <!-- Soft surfaces -->
     <Color x:Key="CardLight">#FFFFFF</Color>
-    <Color x:Key="CardDark">#2C2C2E</Color>
+    <Color x:Key="CardDark">#1A1C26</Color>
     <Color x:Key="PageLight">#F7F4F1</Color>
-    <Color x:Key="PageDark">#0F0F10</Color>
+    <Color x:Key="PageDark">#0F1016</Color>
+    <Color x:Key="CardBorder">#2A2D3D</Color>
+    <Color x:Key="NeonPurple">#7C3AED</Color>
+    <Color x:Key="NeonPurpleBright">#9333EA</Color>
+    <Color x:Key="MutedText">#9CA3AF</Color>
+    <Color x:Key="DifficultyLight">#3B82F6</Color>
+    <Color x:Key="DifficultyMedium">#F59E0B</Color>
+    <Color x:Key="DifficultyHeavy">#EC4899</Color>
     <Color x:Key="ChipLight">#FFF7F4</Color>
     <Color x:Key="ChipDark">#3A3A3C</Color>
     <Color x:Key="MutedLight">#F0EBE6</Color>
     <Color x:Key="MutedDark">#1C1C1E</Color>
+
+    <LinearGradientBrush x:Key="JourneyBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7C3AED" Offset="0" />
+        <GradientStop Color="#1A1033" Offset="1" />
+    </LinearGradientBrush>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
