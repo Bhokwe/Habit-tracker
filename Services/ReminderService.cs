@@ -32,7 +32,7 @@ public class ReminderService
 
             Cancel(habit.Id);
 
-            if (!habit.ReminderEnabled)
+            if (!habit.ReminderEnabled || !AppSettings.RemindersEnabled)
                 return;
 
             var allowed = await EnsurePermissionAsync();
@@ -91,6 +91,12 @@ public class ReminderService
         {
             // ignore
         }
+    }
+
+    public void CancelAll(IEnumerable<Habit> habits)
+    {
+        foreach (var habit in habits)
+            Cancel(habit.Id);
     }
 
     public async Task RescheduleAllAsync(IEnumerable<Habit> habits)

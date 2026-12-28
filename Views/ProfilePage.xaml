@@ -1,79 +1,100 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Habit_tracker.Controls"
              xmlns:models="clr-namespace:Habit_tracker.Models"
              xmlns:viewmodels="clr-namespace:Habit_tracker.ViewModels"
              x:Class="Habit_tracker.Views.ProfilePage"
              x:DataType="viewmodels:ProfileViewModel"
-             Title="Hero Profile"
-             BackgroundColor="#0F1016"
+             Title="Profile"
+             BackgroundColor="{AppThemeBinding Light={StaticResource CyberPageLight}, Dark={StaticResource PageDark}}"
              Shell.NavBarIsVisible="False"
              Shell.TabBarIsVisible="False">
 
+    <ContentPage.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CyberCardLight}, Dark={StaticResource CardDark}}" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CyberBorderLight}, Dark={StaticResource CardBorder}}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style x:Key="IconBadge" TargetType="Border">
+            <Setter Property="WidthRequest" Value="36" />
+            <Setter Property="HeightRequest" Value="36" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CyberBadgeLight}, Dark={StaticResource CyberBadgeDark}}" />
+        </Style>
+        <Style x:Key="Title" TargetType="Label">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+        </Style>
+        <Style x:Key="Body" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+        </Style>
+        <Style x:Key="Muted" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+        </Style>
+        <Style x:Key="ThemeTile" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="Padding" Value="0,12" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}" />
+        </Style>
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="20">
-                <Grid ColumnDefinitions="Auto,*,Auto">
-                    <Button Grid.Column="0"
-                            Text="Look"
-                            Command="{Binding GoLookCommand}"
-                            BackgroundColor="Transparent"
-                            TextColor="#9CA3AF"
-                            FontSize="13"
-                            Padding="0" />
-                    <Label Grid.Column="1"
-                           Text="Hero Profile"
-                           FontSize="22"
+            <VerticalStackLayout x:Name="PageBody" Padding="20" Spacing="18">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Profile"
+                           FontSize="28"
                            FontAttributes="Bold"
-                           TextColor="White"
-                           HorizontalTextAlignment="Center"
-                           VerticalOptions="Center" />
-                    <Button Grid.Column="2"
-                            Text="✎"
-                            Command="{Binding EditProfileNameCommand}"
-                            BackgroundColor="#1A1C26"
-                            TextColor="White"
-                            CornerRadius="16"
-                            WidthRequest="36"
-                            HeightRequest="36"
-                            Padding="0" />
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                    <controls:IconButton Grid.Column="1"
+                                         Kind="pencil"
+                                         IconSize="16"
+                                         Command="{Binding EditProfileNameCommand}"
+                                         BackgroundColor="{AppThemeBinding Light={StaticResource CyberCardLight}, Dark={StaticResource CardDark}}"
+                                         IconColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
                 </Grid>
 
-                <Border BackgroundColor="#1A1C26"
-                        Stroke="#2A2D3D"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 20"
-                        Padding="18">
+                <!-- Hero card -->
+                <Border Style="{StaticResource Card}" Padding="18">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-                        <Border Grid.Column="0"
-                                WidthRequest="72"
+                        <Border WidthRequest="72"
                                 HeightRequest="72"
                                 StrokeShape="Ellipse"
-                                Stroke="#7C3AED"
+                                Stroke="{StaticResource NeonPurple}"
                                 StrokeThickness="3"
-                                BackgroundColor="#2A2144"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CyberBadgeLight}, Dark={StaticResource CyberBadgeDark}}"
                                 VerticalOptions="Center">
                             <Label Text="{Binding Initials}"
                                    FontSize="22"
                                    FontAttributes="Bold"
-                                   TextColor="White"
+                                   TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
                                    HorizontalOptions="Center"
                                    VerticalOptions="Center" />
                         </Border>
                         <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
-                            <Label Text="{Binding UserName}"
-                                   FontSize="16"
-                                   FontAttributes="Bold"
-                                   TextColor="White" />
+                            <Label Text="{Binding UserName}" Style="{StaticResource Title}" />
                             <Entry Text="{Binding UserName}"
                                    IsVisible="{Binding IsEditingName}"
-                                   TextColor="White"
-                                   BackgroundColor="#12131B"
+                                   TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
                                    ReturnCommand="{Binding SaveProfileNameCommand}" />
                             <Button Text="Save name"
                                     Command="{Binding SaveProfileNameCommand}"
                                     IsVisible="{Binding IsEditingName}"
-                                    BackgroundColor="#7C3AED"
+                                    BackgroundColor="{StaticResource NeonPurple}"
                                     TextColor="White"
                                     CornerRadius="12"
                                     HorizontalOptions="Start"
@@ -81,12 +102,12 @@
                             <Label Text="{Binding CurrentLevel, StringFormat='LEVEL {0}'}"
                                    FontSize="18"
                                    FontAttributes="Bold"
-                                   TextColor="White" />
+                                   TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
                             <ProgressBar Progress="{Binding XpProgress}"
                                          ProgressColor="#38BDF8"
-                                         BackgroundColor="#242736"
+                                         BackgroundColor="{AppThemeBinding Light={StaticResource CyberTrackLight}, Dark={StaticResource CyberTrackDark}}"
                                          HeightRequest="8" />
-                            <Label FontSize="12" TextColor="#9CA3AF">
+                            <Label Style="{StaticResource Muted}">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="{Binding CurrentXp}" />
@@ -96,18 +117,19 @@
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
-                            <Label Text="{Binding OverallStreakDays, StringFormat='🔥 Streak Fire count: {0} Days'}"
-                                   FontSize="12"
-                                   TextColor="#F59E0B" />
+                            <HorizontalStackLayout Spacing="4">
+                                <controls:IconView Kind="flame" Size="14" Filled="True" Color="{StaticResource DifficultyMedium}" />
+                                <Label Text="{Binding OverallStreakDays, StringFormat='{0}-day streak'}"
+                                       FontSize="12"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource DifficultyMedium}" />
+                            </HorizontalStackLayout>
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
 
-                <Label Text="Unlocked Achievements"
-                       FontSize="16"
-                       FontAttributes="Bold"
-                       TextColor="White" />
-
+                <!-- Achievements -->
+                <Label Text="Achievements" Style="{StaticResource Title}" />
                 <CollectionView ItemsSource="{Binding Achievements}"
                                 SelectionMode="None"
                                 HeightRequest="135">
@@ -118,10 +140,7 @@
                         <DataTemplate x:DataType="models:Achievement">
                             <Border WidthRequest="110"
                                     HeightRequest="128"
-                                    BackgroundColor="#1A1C26"
-                                    Stroke="#2A2D3D"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 16"
+                                    Style="{StaticResource Card}"
                                     Padding="10"
                                     Opacity="{Binding Opacity}">
                                 <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
@@ -130,21 +149,18 @@
                                             StrokeShape="Ellipse"
                                             Stroke="{Binding BadgeColor}"
                                             StrokeThickness="2"
-                                            BackgroundColor="#12131B">
-                                        <Label Text="{Binding Icon}"
-                                               FontSize="18"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center" />
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}">
+                                        <controls:IconView Kind="{Binding Icon}" Size="18" Color="{Binding BadgeColor}" />
                                     </Border>
                                     <Label Text="{Binding Title}"
                                            FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="White"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
                                            HorizontalTextAlignment="Center"
                                            LineBreakMode="WordWrap" />
                                     <Label Text="{Binding XpBonusText}"
                                            FontSize="10"
-                                           TextColor="#9CA3AF"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}"
                                            HorizontalTextAlignment="Center" />
                                 </VerticalStackLayout>
                             </Border>
@@ -152,21 +168,18 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
 
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Accountability"
-                           FontSize="16"
-                           FontAttributes="Bold"
-                           TextColor="White" />
-                    <Label Text="Local Demo • Online Coming Soon"
-                           FontSize="12"
-                           TextColor="#9CA3AF" />
-                </VerticalStackLayout>
+                <!-- Accountability -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Style="{StaticResource IconBadge}">
+                        <controls:IconView Kind="users" Size="18" Color="{StaticResource NeonPurpleBright}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Accountability" Style="{StaticResource Title}" />
+                        <Label Text="Local demo · online coming soon" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Grid>
 
-                <Border BackgroundColor="#1A1C26"
-                        Stroke="#2A2D3D"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="8">
+                <Border Style="{StaticResource Card}" Padding="8">
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding SquadMembers}" Spacing="4">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:SquadMember">
@@ -174,22 +187,20 @@
                                     <Border WidthRequest="42"
                                             HeightRequest="42"
                                             StrokeShape="Ellipse"
-                                            Stroke="#7C3AED"
+                                            Stroke="{StaticResource NeonPurple}"
                                             StrokeThickness="1"
-                                            BackgroundColor="#2A2144">
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CyberBadgeLight}, Dark={StaticResource CyberBadgeDark}}">
                                         <Label Text="{Binding AvatarInitials}"
-                                               TextColor="White"
+                                               TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
                                                FontAttributes="Bold"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center" />
                                     </Border>
                                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                                         <Label Text="{Binding Name}"
-                                               TextColor="White"
-                                               FontAttributes="Bold" />
-                                        <Label Text="{Binding LevelLine}"
-                                               FontSize="12"
-                                               TextColor="#9CA3AF" />
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                                        <Label Text="{Binding LevelLine}" Style="{StaticResource Muted}" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="2"
                                             Text="{Binding ActionLabel}"
@@ -206,35 +217,179 @@
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
                 </Border>
+
+                <!-- Settings -->
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,8,0,0">
+                    <Border Style="{StaticResource IconBadge}">
+                        <controls:IconView Kind="settings" Size="18" Color="{StaticResource NeonPurpleBright}" />
+                    </Border>
+                    <Label Grid.Column="1" Text="Settings" FontSize="20" FontAttributes="Bold" VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                </Grid>
+
+                <!-- Appearance -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Appearance" Style="{StaticResource Title}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                            <Border Grid.Column="0" Style="{StaticResource ThemeTile}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsAutoTheme}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource NeonPurple}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand}" CommandParameter="Auto" Tapped="OnPop" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <controls:IconView Kind="auto" Size="22" Color="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <controls:IconView.Triggers>
+                                            <DataTrigger TargetType="controls:IconView" Binding="{Binding IsAutoTheme}" Value="True">
+                                                <Setter Property="Color" Value="White" />
+                                            </DataTrigger>
+                                        </controls:IconView.Triggers>
+                                    </controls:IconView>
+                                    <Label Text="Auto" FontSize="13" HorizontalTextAlignment="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsAutoTheme}" Value="True">
+                                                <Setter Property="TextColor" Value="White" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource ThemeTile}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsLightTheme}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource NeonPurple}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand}" CommandParameter="Light" Tapped="OnPop" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <controls:IconView Kind="sun" Size="22" Color="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <controls:IconView.Triggers>
+                                            <DataTrigger TargetType="controls:IconView" Binding="{Binding IsLightTheme}" Value="True">
+                                                <Setter Property="Color" Value="White" />
+                                            </DataTrigger>
+                                        </controls:IconView.Triggers>
+                                    </controls:IconView>
+                                    <Label Text="Light" FontSize="13" HorizontalTextAlignment="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsLightTheme}" Value="True">
+                                                <Setter Property="TextColor" Value="White" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource ThemeTile}">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsDarkTheme}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource NeonPurple}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand}" CommandParameter="Dark" Tapped="OnPop" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                    <controls:IconView Kind="moon" Size="22" Color="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <controls:IconView.Triggers>
+                                            <DataTrigger TargetType="controls:IconView" Binding="{Binding IsDarkTheme}" Value="True">
+                                                <Setter Property="Color" Value="White" />
+                                            </DataTrigger>
+                                        </controls:IconView.Triggers>
+                                    </controls:IconView>
+                                    <Label Text="Dark" FontSize="13" HorizontalTextAlignment="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsDarkTheme}" Value="True">
+                                                <Setter Property="TextColor" Value="White" />
+                                                <Setter Property="FontAttributes" Value="Bold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                        <Label Text="{Binding ThemeSummary}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Notifications & feedback -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="14">
+                        <Label Text="Notifications &amp; feedback" Style="{StaticResource Title}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Style="{StaticResource IconBadge}">
+                                <controls:IconView Kind="bell" Size="18" Color="{StaticResource NeonPurpleBright}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Quest reminders" Style="{StaticResource Body}" />
+                                <Label Text="Pause every reminder at once. Your chosen times are kept." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="2"
+                                    IsToggled="{Binding RemindersEnabled}"
+                                    OnColor="{StaticResource NeonPurple}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="1"
+                                 Color="{AppThemeBinding Light={StaticResource CyberBorderLight}, Dark={StaticResource CardBorder}}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Style="{StaticResource IconBadge}">
+                                <controls:IconView Kind="vibrate" Size="18" Color="{StaticResource NeonPurpleBright}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Vibration" Style="{StaticResource Body}" />
+                                <Label Text="A small buzz when you complete a quest or cheer a friend." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="2"
+                                    IsToggled="{Binding HapticsEnabled}"
+                                    OnColor="{StaticResource NeonPurple}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Data -->
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Border Style="{StaticResource IconBadge}">
+                                <controls:IconView Kind="shield" Size="18" Color="{StaticResource NeonPurpleBright}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Your data" Style="{StaticResource Title}" />
+                                <Label Text="Everything is stored only on this device." Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Button Text="Reset all progress"
+                                Command="{Binding ResetProgressCommand}"
+                                BackgroundColor="Transparent"
+                                BorderColor="{StaticResource Danger}"
+                                BorderWidth="1"
+                                TextColor="{StaticResource Danger}"
+                                CornerRadius="14"
+                                Padding="16,12"
+                                FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- About -->
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,4,0,8">
+                    <controls:IconView Kind="info" Size="14" Color="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+                    <Label Text="Habit Tracker" FontSize="12" FontAttributes="Bold" VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                    <Label Text="{Binding VersionLabel}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
 
-        <Grid Grid.Row="1" HeightRequest="64" Margin="16,0,16,12">
-            <Border BackgroundColor="#1A1C26"
-                    Stroke="#2A2D3D"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 28"
-                    Padding="8,0">
-                <Grid ColumnDefinitions="*,*,*">
-                    <Button Grid.Column="0"
-                            Text="Home"
-                            Command="{Binding GoHomeCommand}"
-                            BackgroundColor="Transparent"
-                            TextColor="#9CA3AF"
-                            FontSize="13" />
-                    <Button Grid.Column="1"
-                            Text="Stats"
-                            Command="{Binding GoStatsCommand}"
-                            BackgroundColor="Transparent"
-                            TextColor="#9CA3AF"
-                            FontSize="13" />
-                    <Button Grid.Column="2"
-                            Text="Profile"
-                            BackgroundColor="Transparent"
-                            TextColor="#9333EA"
-                            FontSize="13" />
-                </Grid>
-            </Border>
-        </Grid>
+        <controls:NavBar Grid.Row="1" ActiveTab="Profile" Margin="16,0,16,12" />
     </Grid>
 </ContentPage>

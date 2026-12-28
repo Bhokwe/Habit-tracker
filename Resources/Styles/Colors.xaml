@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
@@ -48,6 +48,19 @@
     <Color x:Key="ChipDark">#3A3A3C</Color>
     <Color x:Key="MutedLight">#F0EBE6</Color>
     <Color x:Key="MutedDark">#1C1C1E</Color>
+
+    <!-- Cyber light variant -->
+    <Color x:Key="CyberPageLight">#F4F3FA</Color>
+    <Color x:Key="CyberCardLight">#FFFFFF</Color>
+    <Color x:Key="CyberBorderLight">#E4E1F0</Color>
+    <Color x:Key="CyberInputLight">#F1EFF8</Color>
+    <Color x:Key="CyberInputDark">#12131B</Color>
+    <Color x:Key="CyberTextLight">#14121F</Color>
+    <Color x:Key="CyberMutedLight">#6B7280</Color>
+    <Color x:Key="CyberTrackLight">#E9E5F5</Color>
+    <Color x:Key="CyberTrackDark">#242736</Color>
+    <Color x:Key="CyberBadgeLight">#EDE7FE</Color>
+    <Color x:Key="CyberBadgeDark">#2A2144</Color>
 
     <LinearGradientBrush x:Key="JourneyBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#7C3AED" Offset="0" />

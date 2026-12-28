@@ -123,7 +123,7 @@ public partial class Habit : ObservableObject
             : "No reminder";
 
     [Ignore]
-    public string StreakFireLabel => $"🔥 {StreakCount}";
+    public string StreakFireLabel => StreakCount.ToString();
 
     [Ignore]
     public int AwardXp => XpValue > 0 ? XpValue : 20;

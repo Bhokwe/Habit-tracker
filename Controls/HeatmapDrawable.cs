@@ -32,6 +32,10 @@ public class HeatmapDrawable : IDrawable
         var originX = dirtyRect.X + (dirtyRect.Width - gridWidth) / 2f;
         var originY = dirtyRect.Y + (dirtyRect.Height - gridHeight) / 2f;
 
+        var empty = Application.Current?.RequestedTheme == AppTheme.Light
+            ? Color.FromArgb("#E9E5F5")
+            : Color.FromArgb("#242736");
+
         for (var week = 0; week < Weeks; week++)
         {
             for (var day = 0; day < Days; day++)
@@ -42,7 +46,7 @@ public class HeatmapDrawable : IDrawable
                     1 => Color.FromArgb("#4C1D95"),
                     2 => Color.FromArgb("#7C3AED"),
                     >= 3 => Color.FromArgb("#A855F7"),
-                    _ => Color.FromArgb("#242736")
+                    _ => empty
                 };
 
                 var x = originX + week * (cell + gap);

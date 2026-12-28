@@ -7,7 +7,7 @@
     xmlns:views="clr-namespace:Habit_tracker.Views"
     Title="Habit Tracker"
     Shell.NavBarIsVisible="False"
-    Shell.BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}"
+    Shell.BackgroundColor="{AppThemeBinding Light={StaticResource CyberPageLight}, Dark={StaticResource PageDark}}"
     Shell.ForegroundColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}"
     Shell.TabBarBackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}"
     Shell.TabBarForegroundColor="{DynamicResource Primary}"
@@ -27,10 +27,6 @@
             Title="Stats"
             ContentTemplate="{DataTemplate views:StatsPage}"
             Route="StatsPage" />
-        <ShellContent
-            Title="Look"
-            ContentTemplate="{DataTemplate local:SettingsPage}"
-            Route="SettingsPage" />
         <ShellContent
             Title="Profile"
             ContentTemplate="{DataTemplate views:ProfilePage}"

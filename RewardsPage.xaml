@@ -1,172 +1,230 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Habit_tracker.Controls"
              xmlns:viewmodels="clr-namespace:Habit_tracker.ViewModels"
              xmlns:models="clr-namespace:Habit_tracker.Models"
              x:Class="Habit_tracker.RewardsPage"
              x:DataType="viewmodels:RewardsViewModel"
              Title="Rewards"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PageLight}, Dark={StaticResource PageDark}}">
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource CyberPageLight}, Dark={StaticResource PageDark}}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="22,28,22,28" Spacing="16">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout x:Name="PageBody" Padding="20" Spacing="16">
 
-            <VerticalStackLayout Spacing="4">
-                <Label Text="🏆"
-                       FontSize="28" />
-                <Label Text="Trophies &amp; treats"
-                       FontSize="32"
-                       FontAttributes="Bold"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-                <Label Text="Earn something lovely when you show up."
-                       FontSize="14"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
-            </VerticalStackLayout>
-
-            <Border StrokeThickness="0"
-                    BackgroundColor="{DynamicResource AccentSoft}"
-                    StrokeShape="RoundRectangle 22"
-                    Padding="16">
-                <Label Text="{Binding InsightSummary}"
-                       FontSize="14"
-                       LineBreakMode="WordWrap"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray900}}" />
-            </Border>
-
-            <Border StrokeThickness="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}"
-                    StrokeShape="RoundRectangle 24"
-                    Padding="18">
-                <VerticalStackLayout Spacing="12">
-                    <Label Text="New reward"
-                           FontSize="16"
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Rewards"
+                           FontSize="28"
                            FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                    <Label Text="Set a treat, hit the target, claim your loot."
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+                </VerticalStackLayout>
+
+                <Border Background="{StaticResource JourneyBrush}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        Padding="18">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border WidthRequest="48"
+                                HeightRequest="48"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 14"
+                                BackgroundColor="#33FFFFFF"
+                                VerticalOptions="Center">
+                            <controls:IconView Kind="trophy" Size="26" Color="White" />
+                        </Border>
+                        <Label Grid.Column="1"
+                               Text="{Binding InsightSummary}"
+                               FontSize="14"
+                               LineBreakMode="WordWrap"
+                               VerticalOptions="Center"
+                               TextColor="White" />
+                    </Grid>
+                </Border>
+
+                <Label Text="Your rewards"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rewards}" Spacing="12">
+                    <BindableLayout.EmptyView>
+                        <VerticalStackLayout Padding="24" Spacing="8">
+                            <controls:IconView Kind="gift" Size="40" Color="{StaticResource NeonPurple}" />
+                            <Label Text="No rewards yet"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                            <Label Text="Gym 5× this week → Ice cream. Make it fun."
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+                            <Button Text="Create a reward"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RewardsViewModel}}, Path=OpenAddRewardCommand}"
+                                    BackgroundColor="{StaticResource NeonPurple}"
+                                    TextColor="White"
+                                    CornerRadius="16"
+                                    Padding="18,10"
+                                    Margin="0,6,0,0"
+                                    HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Reward">
+                            <Border BackgroundColor="{AppThemeBinding Light={StaticResource CyberCardLight}, Dark={StaticResource CardDark}}"
+                                    Stroke="{AppThemeBinding Light={StaticResource CyberBorderLight}, Dark={StaticResource CardBorder}}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="16">
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border WidthRequest="44"
+                                                HeightRequest="44"
+                                                StrokeShape="Ellipse"
+                                                Stroke="{StaticResource NeonPurple}"
+                                                StrokeThickness="2"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource CyberBadgeLight}, Dark={StaticResource CyberBadgeDark}}"
+                                                VerticalOptions="Start">
+                                            <controls:IconView Kind="medal" Size="20" Color="{StaticResource NeonPurpleBright}" />
+                                        </Border>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}"
+                                                   FontSize="16"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                                            <Label Text="{Binding RuleSummary}"
+                                                   FontSize="12"
+                                                   LineBreakMode="WordWrap"
+                                                   TextColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+                                        </VerticalStackLayout>
+                                        <controls:IconButton Grid.Column="2"
+                                                             Kind="trash"
+                                                             IconSize="17"
+                                                             VerticalOptions="Start"
+                                                             IconColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}"
+                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RewardsViewModel}}, Path=DeleteRewardCommand}"
+                                                             CommandParameter="{Binding .}" />
+                                    </Grid>
+
+                                    <Label Text="{Binding Description}"
+                                           IsVisible="{Binding HasDescription}"
+                                           FontSize="12"
+                                           TextColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+
+                                    <ProgressBar Progress="{Binding Progress}"
+                                                 ProgressColor="{StaticResource NeonPurpleBright}"
+                                                 BackgroundColor="{AppThemeBinding Light={StaticResource CyberTrackLight}, Dark={StaticResource CyberTrackDark}}"
+                                                 HeightRequest="8" />
+
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <Label Text="{Binding ProgressLabel}"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"
+                                               TextColor="{StaticResource DifficultyMedium}" />
+                                        <Button Grid.Column="1"
+                                                Text="Claim"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RewardsViewModel}}, Path=ClaimRewardCommand}"
+                                                CommandParameter="{Binding .}"
+                                                IsEnabled="{Binding IsReady}"
+                                                BackgroundColor="{StaticResource NeonPurple}"
+                                                TextColor="White"
+                                                CornerRadius="14"
+                                                Padding="18,8"
+                                                FontSize="13"
+                                                FontAttributes="Bold" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:NavBar Grid.Row="1" ActiveTab="Rewards" Margin="16,0,16,12" />
+
+        <Grid x:Name="RewardOverlay" Grid.RowSpan="2" IsVisible="False">
+            <BoxView Color="#AA000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseAddRewardCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border x:Name="RewardSheet"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CyberCardLight}, Dark={StaticResource CardDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource CyberBorderLight}, Dark={StaticResource CardBorder}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 24"
+                    Padding="20"
+                    Margin="16"
+                    VerticalOptions="End">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                        <Border WidthRequest="36"
+                                HeightRequest="36"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource NeonPurple}">
+                            <controls:IconView Kind="gift" Size="18" Color="White" />
+                        </Border>
+                        <Label Grid.Column="1"
+                               Text="New reward"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}" />
+                        <controls:IconButton Grid.Column="2"
+                                             Kind="close"
+                                             IconSize="16"
+                                             Command="{Binding CloseAddRewardCommand}"
+                                             BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
+                                             IconColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
+                    </Grid>
 
                     <Entry Placeholder="Ice cream, movie night…"
                            Text="{Binding NewRewardTitle}"
-                           BackgroundColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource ChipDark}}"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                           BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
+                           PlaceholderColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
 
                     <Editor Placeholder="Optional note"
                             Text="{Binding NewRewardDescription}"
                             AutoSize="TextChanges"
                             HeightRequest="56"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource ChipDark}}"
-                            TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
+                            TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
+                            PlaceholderColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
 
                     <Picker Title="Tied to habit"
                             ItemsSource="{Binding HabitOptions}"
-                            ItemDisplayBinding="{Binding Title}"
-                            SelectedItem="{Binding SelectedHabit}" />
+                            ItemDisplayBinding="{Binding Title, x:DataType=viewmodels:HabitOption}"
+                            SelectedItem="{Binding SelectedHabit}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
+                            TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
+                            TitleColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
 
                     <Entry Placeholder="Times this week (e.g. 5)"
                            Text="{Binding NewTargetText}"
                            Keyboard="Numeric"
-                           BackgroundColor="{AppThemeBinding Light={StaticResource MutedLight}, Dark={StaticResource ChipDark}}"
-                           TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
+                           BackgroundColor="{AppThemeBinding Light={StaticResource CyberInputLight}, Dark={StaticResource CyberInputDark}}"
+                           TextColor="{AppThemeBinding Light={StaticResource CyberTextLight}, Dark={StaticResource White}}"
+                           PlaceholderColor="{AppThemeBinding Light={StaticResource CyberMutedLight}, Dark={StaticResource MutedText}}" />
 
                     <Button Text="Add reward"
                             Command="{Binding AddRewardCommand}"
-                            BackgroundColor="{DynamicResource Primary}"
+                            BackgroundColor="{StaticResource NeonPurple}"
                             TextColor="White"
-                            CornerRadius="22"
+                            CornerRadius="18"
                             Padding="16,14"
                             FontAttributes="Bold" />
                 </VerticalStackLayout>
             </Border>
-
-            <Label Text="Your rewards"
-                   FontSize="18"
-                   FontAttributes="Bold"
-                   Margin="4,4,0,0"
-                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-
-            <CollectionView ItemsSource="{Binding Rewards}" SelectionMode="None">
-                <CollectionView.EmptyView>
-                    <VerticalStackLayout Padding="28" Spacing="6">
-                        <Label Text="🎁" FontSize="36" HorizontalTextAlignment="Center" />
-                        <Label Text="No rewards yet"
-                               FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
-                        <Label Text="Gym 5× → Magnum. Make it fun."
-                               FontSize="13" HorizontalTextAlignment="Center"
-                               TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}" />
-                    </VerticalStackLayout>
-                </CollectionView.EmptyView>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Reward">
-                        <Border Margin="0,0,0,12"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 24"
-                                Padding="18"
-                                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
-                            <Border.Shadow>
-                                <Shadow Brush="{StaticResource Gray400}" Offset="0,6" Radius="16" Opacity="0.12" />
-                            </Border.Shadow>
-                            <VerticalStackLayout Spacing="12">
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                    <Border Grid.Column="0"
-                                            WidthRequest="48"
-                                            HeightRequest="48"
-                                            StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 16"
-                                            BackgroundColor="{DynamicResource AccentSoft}"
-                                            VerticalOptions="Start">
-                                        <Label Text="🏅"
-                                               FontSize="22"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center" />
-                                    </Border>
-                                    <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                        <Label Text="{Binding Title}"
-                                               FontSize="17"
-                                               FontAttributes="Bold"
-                                               TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}" />
-                                        <Label Text="{Binding RuleSummary}"
-                                               FontSize="12"
-                                               LineBreakMode="WordWrap"
-                                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}" />
-                                    </VerticalStackLayout>
-                                    <Button Grid.Column="2"
-                                            Text="✕"
-                                            WidthRequest="36"
-                                            HeightRequest="36"
-                                            Padding="0"
-                                            BackgroundColor="Transparent"
-                                            TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RewardsViewModel}}, Path=DeleteRewardCommand}"
-                                            CommandParameter="{Binding .}" />
-                                </Grid>
-
-                                <Label Text="{Binding Description}"
-                                       IsVisible="{Binding HasDescription}"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray400}}" />
-
-                                <ProgressBar Progress="{Binding Progress}"
-                                             ProgressColor="{DynamicResource StreakAccent}"
-                                             HeightRequest="10" />
-
-                                <Label Text="{Binding ProgressLabel}"
-                                       FontSize="13"
-                                       FontAttributes="Bold"
-                                       TextColor="{DynamicResource StreakAccent}" />
-
-                                <Button Text="Claim reward"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:RewardsViewModel}}, Path=ClaimRewardCommand}"
-                                        CommandParameter="{Binding .}"
-                                        IsEnabled="{Binding IsReady}"
-                                        BackgroundColor="{DynamicResource Success}"
-                                        TextColor="White"
-                                        CornerRadius="18"
-                                        Padding="12,12"
-                                        FontAttributes="Bold" />
-                            </VerticalStackLayout>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </VerticalStackLayout>
-    </ScrollView>
+        </Grid>
+    </Grid>
 </ContentPage>

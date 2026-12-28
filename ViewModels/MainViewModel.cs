@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Habit_tracker.Helpers;
@@ -56,7 +56,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] string levelTitle = "Level 1 · Novice";
     [ObservableProperty] double dailyCompletionRatio;
     [ObservableProperty] string dailyCompletionPercent = "0%";
-    [ObservableProperty] string bestStreakLabel = "🔥 0";
+    [ObservableProperty] string bestStreakLabel = "0";
     [ObservableProperty] DateTime selectedDate = DateTime.Today;
     [ObservableProperty] bool showCreateQuest;
     [ObservableProperty] bool showSearch;
@@ -269,7 +269,7 @@ public partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     void CancelEdit() => ResetForm();
-
+    
     [RelayCommand]
     async Task AddHabit()
     {
@@ -404,12 +404,6 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    async Task GoStats() => await Shell.Current.GoToAsync("//StatsPage");
-
-    [RelayCommand]
-    async Task GoProfile() => await Shell.Current.GoToAsync("//ProfilePage");
-
-    [RelayCommand]
     async Task TapHabit(Habit? habit)
     {
         if (habit == null) return;
@@ -422,6 +416,7 @@ public partial class MainViewModel : ObservableObject
 
         if (!habit.IsCompleted)
         {
+            AppSettings.Tap();
             habit.IsCompleted = true;
             habit.LastCompletedDate = DateTime.Now;
             await _db.AddLogAsync(habit.Id, today);
@@ -433,7 +428,7 @@ public partial class MainViewModel : ObservableObject
             {
                 // Classic daily streak: consecutive calendar days
                 if (lastDate == yesterday)
-                    habit.StreakCount++;
+                habit.StreakCount++;
                 else if (lastDate < yesterday || lastDate == DateTime.MinValue.Date)
                     habit.StreakCount = 1;
             }
@@ -717,7 +712,7 @@ public partial class MainViewModel : ObservableObject
         };
 
         var best = _allHabits.Count == 0 ? 0 : _allHabits.Max(h => h.StreakCount);
-        BestStreakLabel = $"🔥 {best}";
+        BestStreakLabel = best.ToString();
     }
 
     void RebuildWeek()

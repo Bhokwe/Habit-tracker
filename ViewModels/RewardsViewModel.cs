@@ -18,6 +18,7 @@ public partial class RewardsViewModel : ObservableObject
     [ObservableProperty] string newTargetText = "5";
     [ObservableProperty] HabitOption? selectedHabit;
     [ObservableProperty] bool hasRewards;
+    [ObservableProperty] bool showAddReward;
     [ObservableProperty] string insightSummary = "Set a reward to motivate consistency.";
 
     public async Task LoadAsync()
@@ -72,10 +73,27 @@ public partial class RewardsViewModel : ObservableObject
         };
 
         await _db.SaveRewardAsync(reward);
+        CloseAddReward();
+        await LoadAsync();
+    }
+
+    [RelayCommand]
+    void OpenAddReward()
+    {
         NewRewardTitle = string.Empty;
         NewRewardDescription = string.Empty;
         NewTargetText = "5";
-        await LoadAsync();
+        SelectedHabit = HabitOptions.FirstOrDefault();
+        ShowAddReward = true;
+    }
+
+    [RelayCommand]
+    void CloseAddReward()
+    {
+        ShowAddReward = false;
+        NewRewardTitle = string.Empty;
+        NewRewardDescription = string.Empty;
+        NewTargetText = "5";
     }
 
     [RelayCommand]

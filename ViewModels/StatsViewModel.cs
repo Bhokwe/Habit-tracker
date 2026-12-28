@@ -65,15 +65,6 @@ public partial class StatsViewModel : ObservableObject
         PerformanceListHeight = Math.Max(72, HabitPerformanceList.Count * 88);
     }
 
-    [RelayCommand]
-    async Task GoHome() => await Shell.Current.GoToAsync("//MainPage");
-
-    [RelayCommand]
-    async Task GoProfile() => await Shell.Current.GoToAsync("//ProfilePage");
-
-    [RelayCommand]
-    async Task GoRewards() => await Shell.Current.GoToAsync("//RewardsPage");
-
     static int[] BuildHeatmap(DateTime today, int habitCount, List<HabitLog> logs)
     {
         var thisSunday = today.AddDays(-(int)today.DayOfWeek);

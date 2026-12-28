@@ -1,4 +1,4 @@
-﻿using Habit_tracker.Models;
+using Habit_tracker.Models;
 using SQLite;
 
 namespace Habit_tracker.Services;
@@ -69,6 +69,15 @@ public class DatabaseService
         await _database!.Table<HabitLog>().DeleteAsync(l => l.HabitId == habit.Id);
         await _database.Table<Reward>().DeleteAsync(r => r.HabitId == habit.Id);
         return await _database.DeleteAsync(habit);
+    }
+
+    public async Task ResetAllAsync()
+    {
+        await Init();
+        await _database!.DeleteAllAsync<HabitLog>();
+        await _database.DeleteAllAsync<Reward>();
+        await _database.DeleteAllAsync<Habit>();
+        await _database.DeleteAllAsync<Category>();
     }
 
     // ── Categories ──────────────────────────────────────────

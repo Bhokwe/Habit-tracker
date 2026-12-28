@@ -10,6 +10,8 @@ public partial class ProfileViewModel : ObservableObject
 {
     const string NameKey = "hero_name";
     readonly DatabaseService _db = new();
+    readonly ReminderService _reminders = new();
+    bool _loadingSettings;
 
     public ObservableCollection<Achievement> Achievements { get; } = [];
     public ObservableCollection<SquadMember> SquadMembers { get; } = [];
@@ -22,6 +24,12 @@ public partial class ProfileViewModel : ObservableObject
     [ObservableProperty] double xpProgress;
     [ObservableProperty] int overallStreakDays;
     [ObservableProperty] bool isEditingName;
+    [ObservableProperty] bool isAutoTheme;
+    [ObservableProperty] bool isLightTheme;
+    [ObservableProperty] bool isDarkTheme;
+    [ObservableProperty] string themeSummary = "";
+    [ObservableProperty] bool remindersEnabled;
+    [ObservableProperty] bool hapticsEnabled;
 
     public ProfileViewModel()
     {
@@ -80,10 +88,90 @@ public partial class ProfileViewModel : ObservableObject
 
         var bestHabitStreak = habits.Count == 0 ? 0 : habits.Max(h => h.StreakCount);
         Achievements.Clear();
-        Achievements.Add(Badge("First Step", "Complete at least one quest", "👣", "#3B82F6", logs.Count >= 1, "+10 XP"));
-        Achievements.Add(Badge("Consistency Master", "Hold a 7-day streak", "⚡", "#F59E0B", bestHabitStreak >= 7, "+25 XP"));
-        Achievements.Add(Badge("XP Grinder", "Reach level 3", "✨", "#7C3AED", CurrentLevel >= 3, "+40 XP"));
-        Achievements.Add(Badge("Habit Architect", "Keep 3 active quests", "🏗️", "#EC4899", habits.Count >= 3, "+30 XP"));
+        Achievements.Add(Badge("First Step", "Complete at least one quest", "flag", "#3B82F6", logs.Count >= 1, "+10 XP"));
+        Achievements.Add(Badge("Consistency Master", "Hold a 7-day streak", "bolt", "#F59E0B", bestHabitStreak >= 7, "+25 XP"));
+        Achievements.Add(Badge("XP Grinder", "Reach level 3", "sparkle", "#A855F7", CurrentLevel >= 3, "+40 XP"));
+        Achievements.Add(Badge("Habit Architect", "Keep 3 active quests", "layers", "#EC4899", habits.Count >= 3, "+30 XP"));
+
+        LoadSettings();
+    }
+
+    // ── Settings ────────────────────────────────────────────
+
+    public string VersionLabel => $"Version {AppInfo.Current.VersionString} (build {AppInfo.Current.BuildString})";
+
+    void LoadSettings()
+    {
+        _loadingSettings = true;
+        RemindersEnabled = AppSettings.RemindersEnabled;
+        HapticsEnabled = AppSettings.HapticsEnabled;
+        _loadingSettings = false;
+        RefreshTheme();
+    }
+
+    [RelayCommand]
+    void SetTheme(string mode)
+    {
+        if (!Enum.TryParse(mode, out ThemeMode themeMode))
+            return;
+
+        ThemeService.SetMode(themeMode);
+        RefreshTheme();
+    }
+
+    async partial void OnRemindersEnabledChanged(bool value)
+    {
+        if (_loadingSettings)
+            return;
+
+        AppSettings.RemindersEnabled = value;
+        var habits = await _db.GetHabitsAsync();
+        if (value)
+            await _reminders.RescheduleAllAsync(habits);
+        else
+            _reminders.CancelAll(habits);
+    }
+
+    partial void OnHapticsEnabledChanged(bool value)
+    {
+        if (_loadingSettings)
+            return;
+
+        AppSettings.HapticsEnabled = value;
+        AppSettings.Tap();
+    }
+
+    [RelayCommand]
+    async Task ResetProgress()
+    {
+        var confirm = await Shell.Current.DisplayAlert(
+            "Reset everything?",
+            "This deletes every quest, category, reward and all of your XP history. It can't be undone.",
+            "Delete all",
+            "Keep my data");
+        if (!confirm)
+            return;
+
+        var habits = await _db.GetHabitsAsync();
+        _reminders.CancelAll(habits);
+        await _db.ResetAllAsync();
+
+        await Shell.Current.DisplayAlert("Fresh start", "All progress has been cleared.", "OK");
+        await LoadProfileAsync();
+    }
+
+    void RefreshTheme()
+    {
+        var mode = ThemeService.CurrentMode;
+        IsAutoTheme = mode == ThemeMode.Auto;
+        IsLightTheme = mode == ThemeMode.Light;
+        IsDarkTheme = mode == ThemeMode.Dark;
+        ThemeSummary = mode switch
+        {
+            ThemeMode.Light => "Always light.",
+            ThemeMode.Dark => "Always dark.",
+            _ => "Follows your device. When your phone or PC switches between light and dark, the app switches with it."
+        };
     }
 
     [RelayCommand]
@@ -122,29 +210,13 @@ public partial class ProfileViewModel : ObservableObject
         if (friend == null)
             return;
 
-        try
-        {
-            HapticFeedback.Default.Perform(HapticFeedbackType.Click);
-        }
-        catch
-        {
-            // Desktop builds have no vibrator.
-        }
+        AppSettings.Tap();
 
         await Shell.Current.DisplayAlert(
             "Accountability",
             $"You sent a {friend.ActionLabel} to {friend.Name}!",
             "OK");
     }
-
-    [RelayCommand]
-    async Task GoHome() => await Shell.Current.GoToAsync("//MainPage");
-
-    [RelayCommand]
-    async Task GoStats() => await Shell.Current.GoToAsync("//StatsPage");
-
-    [RelayCommand]
-    async Task GoLook() => await Shell.Current.GoToAsync("//SettingsPage");
 
     void ApplyName(string name)
     {
